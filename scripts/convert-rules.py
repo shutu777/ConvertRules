@@ -177,9 +177,6 @@ def process_rules(output_dir):
 
         lines = []
         for raw_line in content.splitlines():
-            # 排除 Fake-IP 网段，避免在 Loon 等客户端中截胡 Fake-IP 流量导致走 DIRECT
-            if name == "private_ip" and raw_line.strip() == "198.18.0.0/15":
-                continue
             converted = convert_ip_line(raw_line)
             if converted:
                 lines.append(converted)
