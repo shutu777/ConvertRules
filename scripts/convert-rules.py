@@ -73,6 +73,28 @@ def download(url, retries=3):
             time.sleep(2)
 
 
+# 需要额外生成 Surge DOMAIN-SET 的大体积纯域名规则
+SURGE_DOMAINSET_RULES = {
+    "cn_domain",
+    "not_cn_domain",
+    "porn_domain",
+}
+
+
+def convert_domainset_line(line):
+    """
+    转换单行域名为 Surge DOMAIN-SET 格式:
+    +.domain.com -> .domain.com
+    domain.com   -> domain.com
+    """
+    line = line.strip()
+    if not line or line.startswith("#"):
+        return None
+    if line.startswith("+."):
+        return f".{line[2:]}"
+    return line
+
+
 def convert_domain_line(line):
     """
     转换单行域名规则:
@@ -148,6 +170,8 @@ def process_rules(output_dir):
 
     # 处理域名规则
     print("=== 处理域名规则 ===")
+    domainset_dir = os.path.join(output_dir, "domainset")
+    os.makedirs(domainset_dir, exist_ok=True)
     for name, geosite in DOMAIN_RULES.items():
         url = f"{BASE_DOMAIN}/{geosite}.list"
         print(f"  下载: {name} <- {geosite}.list")
@@ -156,15 +180,26 @@ def process_rules(output_dir):
             continue
 
         lines = []
+        ds_lines = []
         for raw_line in content.splitlines():
             converted = convert_domain_line(raw_line)
             if converted:
                 lines.append(converted)
+            if name in SURGE_DOMAINSET_RULES:
+                ds_converted = convert_domainset_line(raw_line)
+                if ds_converted:
+                    ds_lines.append(ds_converted)
 
         out_path = os.path.join(output_dir, f"{name}.list")
         with open(out_path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
         print(f"  写入: {out_path} ({len(lines)} 条规则)")
+
+        if name in SURGE_DOMAINSET_RULES:
+            ds_path = os.path.join(domainset_dir, f"{name}.list")
+            with open(ds_path, "w", encoding="utf-8") as f:
+                f.write("\n".join(ds_lines) + "\n")
+            print(f"  写入 DOMAIN-SET: {ds_path} ({len(ds_lines)} 条规则)")
 
     # 处理 IP 规则
     print("\n=== 处理 IP 规则 ===")

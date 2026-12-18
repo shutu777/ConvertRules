@@ -8,6 +8,7 @@ Loon.conf
 Loon_mac.conf
 Egern.conf
 surge.conf
+surge_mac.conf
 
 # IDE
 .windsurfrules
@@ -23,3 +24,5 @@ personal_domain.yaml
 stash.yaml
 stash_johnny.yaml
 .DS_Store
+*.crt
+MESL_surge_nodes.txt
